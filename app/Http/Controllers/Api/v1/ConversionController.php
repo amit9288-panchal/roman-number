@@ -7,7 +7,8 @@ use App\Http\Requests\ConvertRequest;
 use App\Http\Resources\ConversionResource;
 use App\Http\Traits\ResponseTrait;
 use App\Models\Conversion;
-use App\Services\RomanConverterService;
+use App\Interfaces\RomanConverterInterface;
+use App\Exceptions\RomanConversionException;
 use Exception;
 use Illuminate\Http\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
@@ -17,7 +18,7 @@ class ConversionController extends Controller
 {
     use ResponseTrait;
 
-    public function convert(ConvertRequest $request, RomanConverterService $converter): JsonResponse
+    public function convert(ConvertRequest $request, RomanConverterInterface $converter): JsonResponse
     {
         try {
             $int = $request->integer;
@@ -31,9 +32,11 @@ class ConversionController extends Controller
 
             return $this->successResponse(new ConversionResource($conversion), 'Converted successfully');
         } catch (ValidationException $e) {
-            throw $e; // Let Laravel handle it natively
+            throw $e;
+        } catch (RomanConversionException $e) {
+            return $this->errorResponse([], $e->getMessage(), Response::HTTP_UNPROCESSABLE_ENTITY);
         } catch (Exception $e) {
-            return $this->errorResponse([], $e->getMessage(), $e->getCode() ?: 500);
+            return $this->errorResponse([], $e->getMessage(), $e->getCode() ?: Response::HTTP_INTERNAL_SERVER_ERROR);
         }
     }
 
@@ -46,11 +49,7 @@ class ConversionController extends Controller
 
             return $this->successResponse($data, 'Recent conversions');
         } catch (Exception $e) {
-            return $this->errorResponse(
-                [],
-                $e->getMessage(),
-                $e->getCode() ?: Response::HTTP_INTERNAL_SERVER_ERROR
-            );
+            return $this->errorResponse([], $e->getMessage(), Response::HTTP_INTERNAL_SERVER_ERROR);
         }
     }
 
@@ -63,11 +62,7 @@ class ConversionController extends Controller
 
             return $this->successResponse($data, 'Top conversions');
         } catch (Exception $e) {
-            return $this->errorResponse(
-                [],
-                $e->getMessage(),
-                $e->getCode() ?: Response::HTTP_INTERNAL_SERVER_ERROR
-            );
+            return $this->errorResponse([], $e->getMessage(), Response::HTTP_INTERNAL_SERVER_ERROR);
         }
     }
 }

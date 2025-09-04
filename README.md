@@ -12,6 +12,25 @@ This Laravel-based API converts integers (1–3999) into Roman numerals
 - It includes custom exception handling, logging, and test coverage, also stored on DB for each conversion
 
 ---
+
+## Followed Approach
+This API is built with modularity, clarity, and rollback-safe architecture:
+
+- **Validation:** **_ConvertRequest_** ensures input is an integer between 1–3999, using Laravel-native validation with custom messages.
+- **Interface Contract:** **_RomanConverterService_** implements **_RomanConverterInterface_**, enforcing a clear conversion contract and enabling loose coupling, testability, and future extensibility.
+- **Conversion Logic:** Encapsulated in **_RomanConverterService_**, using a greedy subtraction algorithm mapped via **_ROMAN_MAP_** for accurate Roman numeral generation.
+- **Error Handling:** Out-of-range values trigger **_RomanConversionException_**, which logs to a dedicated channel **_(logs/roman.log)_** and returns a structured JSON response via **_ResponseTrait_**.
+- **Response Formatting:** All API responses are standardized using **_ResponseTrait_**, ensuring consistent structure across success, error, not found, and unauthorized states.
+- **Resource Layer:** **_ConversionResource_** transforms conversion data into a clean, frontend-consumable format with semantic keys (integer, roman, count, last_converted_at).
+- **Routing:** Versioned under **/api/v1**, protected by **_auth.token_** middleware with X-Auth-Token header enforcement.
+- **Frontend:** Vue app with inline error messaging and **Axios-based API** calls, consuming structured JSON responses.
+- **Logging:** Conversion failures, validation triggers, and unauthorized access attempts are logged for traceability and auditability.
+- **Testing:**
+    - **Feature Tests:** Located in `tests/Feature`, these validate full API flow including auth, validation, and conversion logic via **_ConversionApiTest_**.
+    - **Unit Tests:** Located in `tests/Unit`, these isolate and verify Roman numeral logic via **_RomanConverterTest_**, covering edge cases, boundaries, and exception handling.
+
+---
+
 ## Configuration
 
 - PHP ^8.3
@@ -197,14 +216,3 @@ RESPONSE :
 
 ### User Interface side validation
 ![img_2.png](img_2.png)
-
-## Followed Approach
-This API is built with modularity, clarity, and rollback-safe architecture:
-
-- **Validation:** **_ConvertRequest_** ensures input is an integer between 1–3999.
-- **Conversion Logic:** Encapsulated in **_RomanConverterService_** for clean separation.
-- **Error Handling:** Out-of-range values trigger **_RomanConversionException_**, which logs to a dedicated channel **_(logs/roman.log)_** and returns a structured JSON response.
-- **Routing:** Versioned under **_/api/v1_**, protected by **_auth.token_** middleware.
-- **Frontend:** Vue app with inline error messaging and **_Axios-based API_** calls.
-- **Logging:** Conversion failures and validation triggers are logged for traceability.
-

@@ -19,7 +19,6 @@ class ConvertRequest extends FormRequest
      */
     public function rules(): array
     {
-        \Log::info('Validation triggered', ['input' => $this->all()]);
         return ['integer' => 'required|integer|min:1|max:3999'];
     }
 }
